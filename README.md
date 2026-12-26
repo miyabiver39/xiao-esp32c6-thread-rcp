@@ -1,97 +1,101 @@
-# XIAO ESP32C6 Thread RCP 書き込みセット
+# XIAO ESP32C6 Thread RCP flashing kit
 
-Seeed Studio XIAO ESP32C6を、OpenThread Border Router（OTBR）用のThread無線機（RCP）にするファームウェアと、書き込みスクリプトです。
+English | [日本語](README.ja.md)
 
-USBでつないだRCPが途中で応答しなくなる不具合への、ESP-IDF公式の修正を取り込んでいます。OTBRのログに次の行が出て、USBを挿し直すまで戻らない場合が対象です。
+Prebuilt firmware and one-command flashing scripts that turn a Seeed Studio XIAO ESP32C6 into a Thread radio (RCP) for OpenThread Border Router (OTBR).
+
+It includes official ESP-IDF fixes for USB-connected RCPs that stop responding. This kit is for you if your OTBR log shows the lines below and the radio stays dead until you replug it.
 
 ```text
 [W] P-RadioSpinel-: radio tx timeout
 [W] P-RadioSpinel-: RCP failure detected
 ```
 
-> **English:** Prebuilt OpenThread RCP firmware for the Seeed Studio XIAO ESP32C6 over its built-in USB Serial/JTAG port. It is based on ESP-IDF v5.5.7 plus the official USB fixes that were not in a stable release as of 2026-12-26. Run `./flash.sh` (Linux/macOS) or `flash.bat` (Windows). This erases the whole flash.
+## Quick start
 
-## 使い方
+You need Python 3, a USB cable that carries data, and an internet connection for the first run.
 
-必要なものは、Python 3、データ通信対応のUSBケーブル、初回だけネット接続です。
+1. Download this repository and extract it (**Code** → **Download ZIP**).
+2. Stop OTBR and any other program that uses the XIAO.
+3. Flash it.
 
-1. このリポジトリをダウンロードして展開する（「Code」→「Download ZIP」）。
-2. OTBRなど、XIAOを使っているプログラムを止める。
-3. 書き込む。
-
-   Linux / macOS：
+   Linux / macOS:
 
    ```bash
    bash flash.sh
    ```
 
-   Windows：`flash.bat` をダブルクリックする。
+   Windows: double-click `flash.bat`.
 
-4. 対象の説明が出たら `yes` と入力する。
-5. 「書き込み完了」と出たら、OTBRを起動する。
+4. Type `yes` when asked. The scripts print their messages in Japanese; the prompt warns that the board will be erased.
+5. When you see `書き込み完了` ("flashing complete"), start OTBR again.
 
-XIAOのポートは自動で探します。候補が複数あるときは `bash flash.sh /dev/ttyACM0` や `flash.bat COM5` のように指定してください。
+The port is detected automatically. If there is more than one candidate, pass it yourself: `bash flash.sh /dev/ttyACM0` or `flash.bat COM5`.
 
-### OTBR側の設定
+### OTBR settings
 
-| 項目 | 値 |
+| Setting | Value |
 | --- | --- |
-| 接続 | USB（`/dev/ttyACM0` など） |
-| 速度 | 460800 |
-| フロー制御 | なし |
-| Radio URLの例 | `spinel+hdlc+uart:///dev/ttyACM0?uart-baudrate=460800` |
+| Connection | USB (such as `/dev/ttyACM0`) |
+| Baud rate | 460800 |
+| Flow control | None |
+| Example radio URL | `spinel+hdlc+uart:///dev/ttyACM0?uart-baudrate=460800` |
 
-起動したら、`ot-ctl state` が `leader`、`router`、`child` のどれかになることを確かめてください。Threadの登録情報はOTBR側にあるので、XIAOを書き換えても機器の登録し直しは要りませんでした。
+After OTBR starts, `ot-ctl state` should print `leader`, `router` or `child`. Thread credentials are stored on the OTBR side, so I did not have to pair any device again after reflashing.
 
-## 注意
+## Before you flash
 
-- **XIAO ESP32C6専用です。** GPIO3とGPIO14を操作して、内蔵アンテナを選びます。同じESP32-C6でも、ほかの基板には書き込まないでください。外付けアンテナにも対応していません。
-- XIAOの中身はすべて消えます。
-- 動作の確認は、作者の環境1台だけです。長期間の安定は保証できません。
-- 書き込みに失敗したら、USBを抜き、BOOTボタンを押したまま挿し直して、もう一度実行してください。
+- **This is for the XIAO ESP32C6 only.** The firmware drives GPIO3 and GPIO14 to select the onboard antenna. Do not flash it to other boards, even ones with an ESP32-C6. External antennas are not supported.
+- Everything on the XIAO is erased.
+- It has been tested in one home setup only. Long-term stability is not guaranteed.
+- If flashing fails, unplug the board, hold the BOOT button while plugging it back in, and run the script again.
 
-### 確認したこと
+### Test results
 
-| 項目 | 内容 |
+| Item | Details |
 | --- | --- |
-| 日付 | 2026-12-26 |
+| Date | 2026-12-26 |
 | OTBR | `ghcr.io/ownbee/hass-otbr-docker:v0.5.0` |
-| ホスト | Ubuntu 26.04.1、Docker 29.9.2 |
-| Matter機器 | 10台 |
-| 書き込み前 | 起動から38分で応答停止。リセットしても12秒後に再発 |
-| 書き込み後 | 90分の時点で、応答停止もOTBRの再起動も0回 |
+| Host | Ubuntu 26.04.1, Docker 29.9.2 |
+| Matter devices | 10 |
+| Before (ESP-IDF v5.5.4) | Stopped responding after 38 minutes, then again 12 seconds after a reset |
+| After (this firmware) | 90 minutes so far, with no hangs and no OTBR restarts |
 
-実機への書き込みは、`flash.sh` と同じesptoolのコマンドを使い、Linuxで確かめました。Windowsでは、ポートの検出から書き込みツールの起動までを確かめ、実機への書き込みは試していません。macOSは試していません。
+The firmware was flashed to a real board on Linux with the same esptool command that `flash.sh` runs. On Windows, only the steps up to launching esptool were tested, not flashing a real board. macOS is untested.
 
-## 中身
+## What is fixed
 
-| 修正 | 出どころ |
+| Fix | Source |
 | --- | --- |
-| 送信に失敗しても、送信処理が止まったままにならない | [espressif/esp-idf@851af55](https://github.com/espressif/esp-idf/commit/851af557f0be35648c7487aba02b107c62db5ddb)（v5.5.7に収録済み） |
-| つながっているUSBを、切断と誤判定しない | [espressif/esp-idf@3c68628](https://github.com/espressif/esp-idf/commit/3c68628dcbdca3f0c5be863adf27df10e6f25d44)（`release/v5.5` から2ファイルを取り込み） |
-| USBの送受信バッファを2,048バイトにする | [espressif/esp-idf@fb093e5](https://github.com/espressif/esp-idf/commit/fb093e5867370251c1285714abc537663ca48133) を参考に設定 |
+| A failed write no longer stalls all later transmissions | [espressif/esp-idf@851af55](https://github.com/espressif/esp-idf/commit/851af557f0be35648c7487aba02b107c62db5ddb) (already in v5.5.7) |
+| A connected USB host is no longer reported as disconnected | [espressif/esp-idf@3c68628](https://github.com/espressif/esp-idf/commit/3c68628dcbdca3f0c5be863adf27df10e6f25d44) (two files taken from `release/v5.5`) |
+| USB TX and RX buffers are 2,048 bytes | Based on [espressif/esp-idf@fb093e5](https://github.com/espressif/esp-idf/commit/fb093e5867370251c1285714abc537663ca48133) |
 
-関連するIssue：[espressif/esp-idf#18490](https://github.com/espressif/esp-idf/issues/18490)
+The base is ESP-IDF v5.5.7. Related issue: [espressif/esp-idf#18490](https://github.com/espressif/esp-idf/issues/18490)
 
-これらが入った正式版のESP-IDFが出たら、このセットは使わず、公式の `examples/openthread/ot_rcp` をビルドすることをおすすめします。
+As of 2026-12-26, no stable ESP-IDF release had all three. Once one does, build the official `examples/openthread/ot_rcp` instead of using this kit.
 
-## 自分でビルドする
+## Build it yourself
 
-Dockerが必要です。初回は約5GBのESP-IDFイメージを取得します。
+You need Docker. The first run downloads an ESP-IDF image of about 5 GB.
 
 ```bash
 bash build/build.sh
 ```
 
-`build/out/xiao-esp32c6-ot-rcp.bin` ができます。ビルド日時が埋め込まれるので、ハッシュは配布しているものと一致しません。
+The result is `build/out/xiao-esp32c6-ot-rcp.bin`. Its hash will differ from the prebuilt file because the build time is embedded.
 
-## ライセンス
+## License
 
-| 対象 | ライセンス |
+Everything created for this repository (the scripts, the READMEs and the changes in `build/src/`) is released under [CC0-1.0](LICENSE). Use, modify, sell or redistribute it freely, with no permission or credit needed. There is no warranty.
+
+Parts that come from other projects keep their original licenses. If you redistribute the firmware, include the `licenses/` folder.
+
+| Part | License |
 | --- | --- |
-| スクリプトとREADME | MIT（`LICENSE`） |
-| `build/patch/` | Apache-2.0（Espressif Systems）。無変更 |
-| `build/src/` | 元はCC0-1.0（Espressif Systemsの `ot_rcp`）。USB接続、バッファ、アンテナの設定を追加 |
-| `firmware/*.bin` | 次のソフトウェアを含む。ESP-IDF（Apache-2.0）、OpenThread（BSD-3-Clause）、FreeRTOS（MIT、Copyright Amazon.com, Inc. or its affiliates）、Mbed TLS（Apache-2.0を選択）、newlib（BSD系） |
+| Scripts and READMEs | CC0-1.0 |
+| `build/src/` | Based on Espressif's `ot_rcp` example. The C files are CC0-1.0; the other files, which carry no license header, come from ESP-IDF (Apache-2.0). USB, buffer and antenna settings were added |
+| `build/patch/` | Apache-2.0 (Espressif Systems), unmodified |
+| `firmware/*.bin` | Contains ESP-IDF (Apache-2.0), OpenThread (BSD-3-Clause), FreeRTOS (MIT, Copyright Amazon.com, Inc. or its affiliates), Mbed TLS (used under Apache-2.0) and newlib (BSD-style) |
 
-全文は `licenses/` にあります。EspressifやSeeed Studio、Thread Groupとは関係のない、個人による配布物です。
+This is a personal project. It is not affiliated with Espressif, Seeed Studio or the Thread Group.
