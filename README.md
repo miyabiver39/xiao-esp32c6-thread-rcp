@@ -27,10 +27,12 @@ You need Python 3, a USB cable that carries data, and an internet connection for
 
    Windows: double-click `flash.bat`.
 
-4. Type `yes` when asked. The scripts print their messages in Japanese; the prompt warns that the board will be erased.
-5. When you see `書き込み完了` ("flashing complete"), start OTBR again.
+4. Read the warnings and type `yes`.
+5. When you see "Flashing complete", start OTBR again.
 
-The port is detected automatically. If there is more than one candidate, pass it yourself: `bash flash.sh /dev/ttyACM0` or `flash.bat COM5`.
+The port is detected automatically. If there is more than one candidate, pass it yourself: `bash flash.sh /dev/ttyACM0` or `.\flash.bat COM5`.
+
+Messages follow your system language: Japanese on a Japanese system, English otherwise. To choose, use `RCP_LANG=en bash flash.sh` or `.\flash.bat -Lang en`.
 
 ### OTBR settings
 

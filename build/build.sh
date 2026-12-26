@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# ファームをソースから作り直す（Dockerが必要。初回は約5GBのESP-IDFイメージを取得する）
-#   土台  : ESP-IDF v5.5.7（送信失敗で止まる不具合の修正 esp-idf 851af557 を収録済み）
-#   patch/: USB切断の誤判定をなくす修正 esp-idf 3c68628dc。release/v5.5 の 4a3d9c600b7e から取り出した2ファイル
-#   src/  : examples/openthread/ot_rcp を元に、USBバッファ2048(fb093e586と同じ考え方)とXIAOの内蔵アンテナ選択を追加
+# Build the firmware from source (needs Docker; the first run downloads an ESP-IDF image of about 5 GB)
+#   Base  : ESP-IDF v5.5.7, which already has the fix for the TX stall (esp-idf 851af557)
+#   patch/: fix for false USB disconnects (esp-idf 3c68628dc); two files from release/v5.5 at 4a3d9c600b7e
+#   src/  : examples/openthread/ot_rcp plus 2048-byte USB buffers (like esp-idf fb093e586) and the XIAO onboard antenna
 set -euo pipefail
 cd "$(dirname "$0")"; mkdir -p out
 IMAGE=espressif/idf:v5.5.7@sha256:0c586ef0d297a8f38ff30a7e43916173599c185733d1300c32fe4ed3d2078e6b

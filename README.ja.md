@@ -30,7 +30,9 @@ USBでつないだRCPが途中で応答しなくなる不具合への、ESP-IDF�
 4. 対象の説明が出たら `yes` と入力する。
 5. 「書き込み完了」と出たら、OTBRを起動する。
 
-XIAOのポートは自動で探します。候補が複数あるときは `bash flash.sh /dev/ttyACM0` や `flash.bat COM5` のように指定してください。
+XIAOのポートは自動で探します。候補が複数あるときは `bash flash.sh /dev/ttyACM0` や `.\flash.bat COM5` のように指定してください。
+
+画面の表示は、パソコンの言語が日本語なら日本語、それ以外なら英語です。選ぶときは `RCP_LANG=ja bash flash.sh` や `.\flash.bat -Lang ja` のようにします。
 
 ### OTBR側の設定
 
