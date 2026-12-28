@@ -56,12 +56,12 @@ After OTBR starts, `ot-ctl state` should print `leader`, `router` or `child`. Th
 
 | Item | Details |
 | --- | --- |
-| Date | 2026-12-26 |
+| Date | 2026-12-26 to 2026-12-28 |
 | OTBR | `ghcr.io/ownbee/hass-otbr-docker:v0.5.0` |
 | Host | Ubuntu 26.04.1, Docker 29.9.2 |
 | Matter devices | 10 |
 | Before (ESP-IDF v5.5.4) | Stopped responding after 38 minutes, then again 12 seconds after a reset |
-| After (this firmware) | 90 minutes so far, with no hangs and no OTBR restarts |
+| After (this firmware) | 48 hours, with no hangs, no RCP recoveries and no OTBR restarts |
 
 The firmware was flashed to a real board on Linux with the same esptool command that `flash.sh` runs. On Windows, only the steps up to launching esptool were tested, not flashing a real board. macOS is untested.
 
